@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { AlertOctagon, PhoneCall, MapPin, Send, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 
@@ -136,12 +135,6 @@ export function RequestHelpPage() {
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <Link
-              to={`/track/${submittedResult.trackingCode}`}
-              className="btn-touch inline-flex items-center justify-center px-5 py-3 rounded-xl bg-[#0F7C86] text-white font-bold"
-            >
-              Open Status Tracking Page →
-            </Link>
             <a
               href="tel:112"
               className="btn-touch inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#D93F45] text-white font-extrabold"

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   PhoneCall,
   Search,
@@ -9,21 +9,16 @@ import {
   Info,
   Sun,
   Moon,
-  LogOut,
-  ShieldCheck,
   Sparkles,
   Home,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
-import { useAuth } from '../context/AuthContext';
 import { HeartbeatLine } from './HeartbeatLine';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { theme, toggleTheme, reducedMotion, toggleReducedMotion } = useTheme();
   const { lang, toggleLang, t } = useLanguage();
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
@@ -34,11 +29,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         ? '112 भारत आपातकालीन मदद व प्रमाणित अस्पताल'
         : '112 India Emergency & Verified Hospitals';
 
-    if (p.startsWith('/dispatcher')) {
-      suffix = lang === 'hi' ? 'लाइव कंट्रोल रूम' : 'Live Emergency Control Room';
-    } else if (p.startsWith('/provider')) {
-      suffix = lang === 'hi' ? 'अस्पताल व एम्बुलेंस पोर्टल' : 'Hospital & Ambulance Provider Portal';
-    } else if (p.startsWith('/search')) {
+    if (p.startsWith('/search')) {
       suffix = lang === 'hi' ? 'अस्पताल व एम्बुलेंस खोजें' : 'Find Verified Hospitals & Map';
     } else if (p.startsWith('/hospitals/')) {
       suffix = lang === 'hi' ? 'अस्पताल विवरण' : 'Hospital Details & Verified Sources';
@@ -54,17 +45,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
       suffix = lang === 'hi' ? 'स्रोत, सत्यापन व गुड सेमेरिटन कानून' : 'Data Sources, Verification & About';
     } else if (p.startsWith('/request-help')) {
       suffix = lang === 'hi' ? 'डेमो सहायता अनुरोध' : 'Demo Emergency Request';
-    } else if (p.startsWith('/track')) {
-      suffix = lang === 'hi' ? 'सहायता स्थिति ट्रैक करें' : 'Track Emergency Request Status';
     }
 
     document.title = `${prefix} — ${suffix}`;
   }, [location.pathname, lang]);
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/');
-  };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `btn-touch inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-semibold text-sm transition-colors ${
@@ -89,7 +73,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 flex-wrap">
           <Link to="/" className="flex items-center gap-3 min-w-0">
             <img
-              src="/logo.jpg"
+              src={`${import.meta.env.BASE_URL}logo.jpg`}
               alt="Dispatcher Panel Logo"
               className="w-11 h-11 rounded-xl object-cover bg-white p-0.5 shrink-0"
             />
@@ -180,40 +164,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <Sparkles className="w-4 h-4" aria-hidden="true" />
               <span>{reducedMotion ? t('Calm UI', 'शांत मोड') : t('Motion', 'एनिमेशन')}</span>
             </button>
-
-            {user && (
-              <div className="flex items-center gap-2">
-                <Link
-                  to={user.role === 'DISPATCHER' || user.role === 'ADMIN' ? '/dispatcher' : '/provider'}
-                  className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-900/60 hover:bg-emerald-800/70 border border-emerald-400/40 text-xs font-semibold"
-                >
-                  <ShieldCheck className="w-4 h-4 text-emerald-300" aria-hidden="true" />
-                  <span>
-                    {user.name} ({user.role})
-                  </span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="btn-touch inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-semibold cursor-pointer"
-                >
-                  <LogOut className="w-4 h-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">{t('Logout', 'लॉगआउट')}</span>
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </header>
 
       <HeartbeatLine />
 
-      <main
-        id="main-content"
-        className={`flex-1 w-full mx-auto px-3 sm:px-6 py-5 ${
-          location.pathname.startsWith('/dispatcher') ? 'max-w-[1640px]' : 'max-w-7xl'
-        }`}
-      >
+      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
         {children}
       </main>
 
@@ -225,15 +182,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </span>
             <Link to="/about" className="underline text-[#0F7C86] dark:text-[#38BDF8] font-semibold">
               About, Privacy &amp; Good Samaritan Info
-            </Link>
-            <Link to="/track" className="underline text-[#0F7C86] dark:text-[#38BDF8] font-semibold">
-              Track Demo Request
-            </Link>
-            <Link to="/dispatcher" className="underline text-[#0F7C86] dark:text-[#38BDF8] font-semibold">
-              Control Room
-            </Link>
-            <Link to="/provider" className="underline text-[#0F7C86] dark:text-[#38BDF8] font-semibold">
-              Provider Portal
             </Link>
           </div>
           <div>Straight-line Haversine distance only — NOT road distance or arrival time.</div>

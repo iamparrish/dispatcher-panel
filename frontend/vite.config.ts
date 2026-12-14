@@ -18,7 +18,7 @@ export default defineConfig({
         theme_color: '#13253F',
         background_color: '#F2F5F9',
         display: 'standalone',
-        start_url: '/',
+        start_url: '.',
         icons: [
           {
             src: 'pwa-192x192.png',
@@ -35,7 +35,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,woff2}'],
-        navigateFallback: '/index.html',
+        navigateFallback: 'index.html',
         runtimeCaching: [
           {
             urlPattern: ({ url }) =>

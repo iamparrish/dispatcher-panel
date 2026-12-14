@@ -15,8 +15,6 @@ import { locationRouter } from './routes/location.js';
 import { reportsRouter } from './routes/reports.js';
 import { publicCasesRouter } from './routes/cases.js';
 import { searchRouter } from './routes/search.js';
-import { dispatchRouter } from './routes/dispatch.js';
-import { providerRouter } from './routes/provider.js';
 
 export function createApp() {
   const app = express();
@@ -48,8 +46,6 @@ export function createApp() {
   app.use('/api', reportsRouter);
   app.use('/api/cases', publicCasesRouter);
   app.use('/api/search', searchRouter);
-  app.use('/api/dispatch', dispatchRouter);
-  app.use('/api/provider', providerRouter);
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'API endpoint not found' });

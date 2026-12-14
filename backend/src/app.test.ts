@@ -70,7 +70,7 @@ describe('Stage 1 Foundation API integration (live PostgreSQL)', () => {
     expect(res.body.status).toBe('OPEN');
   });
 
-  it('POST /api/cases/demo-request creates case and GET /api/cases/track/:code hides private details', async () => {
+  it('POST /api/cases/demo-request creates case and removed /track/:code returns 404', async () => {
     const createRes = await request(app).post('/api/cases/demo-request').send({
       locationText: 'Supela Chowk, Bhilai',
       victimCount: 1,
@@ -84,10 +84,7 @@ describe('Stage 1 Foundation API integration (live PostgreSQL)', () => {
     expect(createRes.body.trackingCode).toBeTruthy();
 
     const trackRes = await request(app).get(`/api/cases/track/${createRes.body.trackingCode}`);
-    expect(trackRes.status).toBe(200);
-    expect(trackRes.body.status).toBe('NEW');
-    expect(trackRes.body.callbackPhone).toBeUndefined();
-    expect(trackRes.body.locationText).toBeUndefined();
+    expect(trackRes.status).toBe(404);
   });
 
   it('GET /api/medicines returns 30 entries marked AWAITING_REVIEW', async () => {
