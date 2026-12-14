@@ -1,0 +1,433 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  DISPATCHER
+  HOSPITAL
+  AMBULANCE
+}
+
+enum HospitalType {
+  GOVERNMENT
+  PRIVATE
+  TRUST
+  MEDICAL_COLLEGE
+  TRAUMA_CENTRE
+  CHC
+}
+
+enum TraumaLevel {
+  LEVEL_1
+  LEVEL_2
+  LEVEL_3
+  NONE
+}
+
+enum VerificationStatus {
+  VERIFIED
+  NEEDS_RECHECK
+  UNVERIFIED
+}
+
+enum SpecialityType {
+  ORTHOPAEDIC
+  NEUROSURGERY
+  GENERAL_SURGERY
+  ANAESTHESIA
+  PAEDIATRICS
+  BURNS
+}
+
+enum AmbulanceProviderType {
+  GOVERNMENT_108_102
+  HOSPITAL_OWNED
+  PRIVATE
+  NGO_TRUST
+  MORTUARY
+}
+
+enum AmbulanceCategory {
+  ALS
+  BLS
+  NEONATAL
+  PATIENT_TRANSPORT
+}
+
+enum AmbulanceAvailability {
+  AVAILABLE
+  BUSY
+  OFFLINE
+}
+
+enum ContactCategory {
+  UNIFIED
+  POLICE
+  FIRE
+  AMBULANCE
+  HIGHWAY
+  TRAUMA
+  BLOOD_BANK
+  POISON
+  DISASTER
+  WOMEN
+  CHILD
+  HEALTH
+  TOURIST
+}
+
+enum MedicineCategory {
+  SUPPLY
+  OTC
+  HOSPITAL_ONLY
+}
+
+enum PrescriptionRequirement {
+  YES
+  NO
+  DEPENDS
+}
+
+enum MedicalReviewStatus {
+  AWAITING_REVIEW
+  APPROVED
+}
+
+enum CaseSeverity {
+  CRITICAL
+  SERIOUS
+  MINOR
+}
+
+enum CaseStatus {
+  NEW
+  AMBULANCE_CONTACTED
+  ON_THE_WAY
+  CLOSED
+}
+
+enum CaseSourceType {
+  DISPATCHER
+  PUBLIC_DEMO
+}
+
+enum CaseActionType {
+  CREATED
+  CALL_ATTEMPT
+  CALL_CONFIRMED
+  ASSIGNED_AMBULANCE
+  ASSIGNED_HOSPITAL
+  STATUS_CHANGE
+  NOTE
+  AI_SUMMARY
+}
+
+enum EntityType {
+  HOSPITAL
+  AMBULANCE
+  CONTACT
+  MEDICINE
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+enum EditActionType {
+  CREATE
+  UPDATE
+  SOFT_DELETE
+  RESTORE
+  VERIFY
+  BULK_IMPORT
+}
+
+model User {
+  id             String   @id @default(cuid())
+  name           String
+  email          String   @unique
+  passwordHash   String   @map("password_hash")
+  role           UserRole
+  linkedEntityId String?  @map("linked_entity_id")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  createdCases    Case[]        @relation("CaseCreatedBy")
+  assignedCases   Case[]        @relation("CaseDispatcher")
+  caseActions     CaseAction[]
+  resolvedReports InfoReport[]
+  editHistories   EditHistory[]
+
+  @@map("users")
+}
+
+model Hospital {
+  id                 String             @id @default(cuid())
+  name               String
+  type               HospitalType
+  isSample           Boolean            @default(true) @map("is_sample")
+  address            String
+  landmark           String?
+  city               String
+  district           String
+  lat                Float
+  lng                Float
+  phoneMain          String             @map("phone_main")
+  phoneEmergency     String?            @map("phone_emergency")
+  phoneAmbulance     String?            @map("phone_ambulance")
+  phoneBloodBank     String?            @map("phone_blood_bank")
+  email              String?
+  website            String?
+  open24x7           Boolean            @default(false) @map("open_24x7")
+  opdTimings         String?            @map("opd_timings")
+  traumaLevel        TraumaLevel        @default(NONE) @map("trauma_level")
+  hasIcu             Boolean            @default(false) @map("has_icu")
+  hasVentilator      Boolean            @default(false) @map("has_ventilator")
+  hasOt              Boolean            @default(false) @map("has_ot")
+  hasCt              Boolean            @default(false) @map("has_ct")
+  hasBloodBank       Boolean            @default(false) @map("has_blood_bank")
+  icuFree            Int?               @map("icu_free")
+  erFree             Int?               @map("er_free")
+  bedsUpdatedAt      DateTime?          @map("beds_updated_at")
+  acceptsAyushman    Boolean            @default(false) @map("accepts_ayushman")
+  acceptedSchemes    String[]           @default([]) @map("accepted_schemes")
+  hasOwnAmbulance    Boolean            @default(false) @map("has_own_ambulance")
+  ownAmbulanceNumber String?            @map("own_ambulance_number")
+  source             String
+  sourceUrl          String?            @map("source_url")
+  verifiedBy         String?            @map("verified_by")
+  verifiedOn         DateTime?          @map("verified_on")
+  verificationStatus VerificationStatus @default(UNVERIFIED) @map("verification_status")
+  deletedAt          DateTime?          @map("deleted_at")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  specialities  HospitalSpeciality[]
+  assignedCases Case[]               @relation("CaseHospital")
+
+  @@index([lat, lng])
+  @@index([city, district])
+  @@index([deletedAt])
+  @@map("hospitals")
+}
+
+model HospitalSpeciality {
+  id            String         @id @default(cuid())
+  hospitalId    String         @map("hospital_id")
+  speciality    SpecialityType
+  available24x7 Boolean        @default(false) @map("available_24x7")
+
+  hospital Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  @@unique([hospitalId, speciality])
+  @@map("hospital_specialities")
+}
+
+model AmbulanceService {
+  id                    String                @id @default(cuid())
+  name                  String
+  isSample              Boolean               @default(true) @map("is_sample")
+  providerType          AmbulanceProviderType @map("provider_type")
+  phoneControl          String                @map("phone_control")
+  phoneDriver           String?               @map("phone_driver")
+  email                 String?
+  website               String?
+  areaCovered           String                @map("area_covered")
+  cities                String[]              @default([])
+  baseAddress           String                @map("base_address")
+  baseLat               Float                 @map("base_lat")
+  baseLng               Float                 @map("base_lng")
+  category              AmbulanceCategory
+  equipment             String[]              @default([])
+  charges               String
+  workingHours          String                @map("working_hours")
+  open24x7              Boolean               @default(true) @map("open_24x7")
+  availability          AmbulanceAvailability @default(AVAILABLE)
+  availabilityNote      String?               @map("availability_note")
+  availabilityUpdatedAt DateTime              @default(now()) @map("availability_updated_at")
+  source                String
+  sourceUrl             String?               @map("source_url")
+  verifiedBy            String?               @map("verified_by")
+  verifiedOn            DateTime?             @map("verified_on")
+  verificationStatus    VerificationStatus    @default(UNVERIFIED) @map("verification_status")
+  deletedAt             DateTime?             @map("deleted_at")
+  createdAt             DateTime              @default(now()) @map("created_at")
+  updatedAt             DateTime              @updatedAt @map("updated_at")
+
+  assignedCases Case[] @relation("CaseAmbulance")
+
+  @@index([baseLat, baseLng])
+  @@index([availability, category])
+  @@index([deletedAt])
+  @@map("ambulance_services")
+}
+
+model EmergencyContact {
+  id                 String             @id @default(cuid())
+  organisation       String
+  isSample           Boolean            @default(true) @map("is_sample")
+  isNationalHelpline Boolean            @default(false) @map("is_national_helpline")
+  category           ContactCategory
+  phonePrimary       String             @map("phone_primary")
+  phoneAlt           String?            @map("phone_alt")
+  email              String?
+  address            String?
+  areaCovered        String             @map("area_covered")
+  city               String?
+  hours              String
+  note               String?
+  source             String
+  sourceUrl          String?            @map("source_url")
+  verifiedBy         String?            @map("verified_by")
+  verifiedOn         DateTime?          @map("verified_on")
+  verificationStatus VerificationStatus @default(UNVERIFIED) @map("verification_status")
+  priority           Int                @default(100)
+  deletedAt          DateTime?          @map("deleted_at")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  @@index([category, priority])
+  @@index([deletedAt])
+  @@map("emergency_contacts")
+}
+
+model Medicine {
+  id                 String                  @id @default(cuid())
+  name               String
+  genericName        String                  @map("generic_name")
+  category           MedicineCategory
+  purpose            String
+  whenUsed           String                  @map("when_used")
+  prescriptionNeeded PrescriptionRequirement @map("prescription_needed")
+  cautions           String
+  whoShouldAvoid     String                  @map("who_should_avoid")
+  whereToBuy         String                  @map("where_to_buy")
+  reviewedBy         String?                 @map("reviewed_by")
+  reviewedOn         DateTime?               @map("reviewed_on")
+  reviewStatus       MedicalReviewStatus     @default(AWAITING_REVIEW) @map("review_status")
+  source             String
+  sourceUrl          String?                 @map("source_url")
+  deletedAt          DateTime?               @map("deleted_at")
+  createdAt          DateTime                @default(now()) @map("created_at")
+  updatedAt          DateTime                @updatedAt @map("updated_at")
+
+  @@index([category])
+  @@index([deletedAt])
+  @@map("medicines")
+}
+
+model Case {
+  id                   String         @id @default(cuid())
+  caseCode             String         @unique @map("case_code")
+  trackingCode         String         @unique @map("tracking_code")
+  sourceType           CaseSourceType @default(DISPATCHER) @map("source_type")
+  createdById          String?        @map("created_by_id")
+  assignedDispatcherId String?        @map("assigned_dispatcher_id")
+  callerNote           String?        @map("caller_note")
+  locationText         String         @map("location_text")
+  city                 String?
+  lat                  Float?
+  lng                  Float?
+  severity             CaseSeverity   @default(SERIOUS)
+  victimCount          Int            @default(1) @map("victim_count")
+  isNewborn            Boolean        @default(false) @map("is_newborn")
+  visibleCondition     String?        @map("visible_condition")
+  callbackPhone        String?        @map("callback_phone")
+  status               CaseStatus     @default(NEW)
+  assignedAmbulanceId  String?        @map("assigned_ambulance_id")
+  assignedHospitalId   String?        @map("assigned_hospital_id")
+  aiSummary            String?        @map("ai_summary")
+  aiSummaryApproved    Boolean        @default(false) @map("ai_summary_approved")
+  version              Int            @default(1)
+  createdAt            DateTime       @default(now()) @map("created_at")
+  updatedAt            DateTime       @updatedAt @map("updated_at")
+  closedAt             DateTime?      @map("closed_at")
+
+  createdBy          User?             @relation("CaseCreatedBy", fields: [createdById], references: [id])
+  assignedDispatcher User?             @relation("CaseDispatcher", fields: [assignedDispatcherId], references: [id])
+  assignedAmbulance  AmbulanceService? @relation("CaseAmbulance", fields: [assignedAmbulanceId], references: [id])
+  assignedHospital   Hospital?         @relation("CaseHospital", fields: [assignedHospitalId], references: [id])
+  actions            CaseAction[]
+
+  @@index([status, severity])
+  @@index([createdAt])
+  @@map("cases")
+}
+
+model CaseAction {
+  id         String         @id @default(cuid())
+  caseId     String         @map("case_id")
+  actorId    String?        @map("actor_id")
+  actionType CaseActionType @map("action_type")
+  targetType String?        @map("target_type")
+  targetId   String?        @map("target_id")
+  details    String
+  answered   Boolean?
+  createdAt  DateTime       @default(now()) @map("created_at")
+
+  caseRecord Case  @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  actor      User? @relation(fields: [actorId], references: [id])
+
+  @@index([caseId, createdAt])
+  @@map("case_actions")
+}
+
+model SearchLog {
+  id               String   @id @default(cuid())
+  queryText        String   @map("query_text")
+  parsedFiltersJson Json?   @map("parsed_filters_json")
+  resultsCount     Int      @default(0) @map("results_count")
+  language         String   @default("en")
+  usedGemini       Boolean  @default(false) @map("used_gemini")
+  fallbackReason   String?  @map("fallback_reason")
+  latencyMs        Int      @default(0) @map("latency_ms")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("search_logs")
+}
+
+model InfoReport {
+  id             String       @id @default(cuid())
+  entityType     EntityType   @map("entity_type")
+  entityId       String       @map("entity_id")
+  issue          String
+  details        String?
+  status         ReportStatus @default(OPEN)
+  resolvedById   String?      @map("resolved_by_id")
+  resolutionNote String?      @map("resolution_note")
+  reportedAt     DateTime     @default(now()) @map("reported_at")
+  resolvedAt     DateTime?    @map("resolved_at")
+
+  resolvedBy User? @relation(fields: [resolvedById], references: [id])
+
+  @@index([status, entityType])
+  @@map("reports")
+}
+
+model EditHistory {
+  id                 String         @id @default(cuid())
+  entityType         EntityType     @map("entity_type")
+  entityId           String         @map("entity_id")
+  action             EditActionType
+  changedFieldsJson  Json?          @map("changed_fields_json")
+  previousValuesJson Json?          @map("previous_values_json")
+  newValuesJson      Json?          @map("new_values_json")
+  actorId            String?        @map("actor_id")
+  createdAt          DateTime       @default(now()) @map("created_at")
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("edit_histories")
+}

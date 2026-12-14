@@ -1,0 +1,216 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-page: #F2F5F9;
+  --bg-card: #FFFFFF;
+  --text-primary: #13253F;
+  --text-secondary: #475A77;
+  --border-subtle: #DCE5F0;
+  --navy: #13253F;
+  --emergency-red: #D93F45;
+  --medical-teal: #0F7C86;
+  --verified-green: #15803D;
+  --warning-amber: #B45309;
+}
+
+.dark {
+  --bg-page: #0B1320;
+  --bg-card: #132033;
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --border-subtle: #253650;
+}
+
+html {
+  font-size: 16px;
+  font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #0F7C86;
+  outline-offset: 2px;
+}
+
+.btn-touch {
+  min-height: 48px;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.btn-touch:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.card-elevated {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 3px rgba(19, 37, 63, 0.05), 0 8px 24px rgba(19, 37, 63, 0.04);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease;
+}
+
+.card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: #0F7C86;
+  box-shadow: 0 6px 18px rgba(15, 124, 134, 0.12), 0 12px 28px rgba(19, 37, 63, 0.08);
+}
+
+.dark .card-elevated {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.dark .card-interactive:hover {
+  box-shadow: 0 8px 24px rgba(56, 189, 248, 0.12), 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+/* Subtle medical command hero backdrop */
+.hero-command-bg {
+  background: radial-gradient(circle at 85% 20%, rgba(15, 124, 134, 0.42), transparent 52%),
+    radial-gradient(circle at 12% 85%, rgba(217, 63, 69, 0.2), transparent 45%),
+    linear-gradient(135deg, #13253F 0%, #173357 52%, #0F4D5C 100%);
+}
+
+/* Emergency 112 Beacon Ring */
+@keyframes beacon-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(217, 63, 69, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(217, 63, 69, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(217, 63, 69, 0);
+  }
+}
+
+.emergency-beacon {
+  animation: beacon-ring 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+/* Gentle live indicator dot */
+@keyframes live-dot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.live-dot-pulse {
+  animation: live-dot 2s ease-in-out infinite;
+}
+
+/* Smooth entrance animation */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.stagger-1 { animation-delay: 40ms; }
+.stagger-2 { animation-delay: 90ms; }
+.stagger-3 { animation-delay: 140ms; }
+.stagger-4 { animation-delay: 190ms; }
+.stagger-5 { animation-delay: 240ms; }
+.stagger-6 { animation-delay: 290ms; }
+
+/* Flowing ECG pulse trace */
+@keyframes pulse-ecg {
+  0% {
+    stroke-dashoffset: 640;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ecg-animate {
+  stroke-dasharray: 180 460;
+  animation: pulse-ecg 3.6s linear infinite;
+}
+
+/* Skeleton shimmer */
+@keyframes shimmer-sweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.12) 25%,
+    rgba(15, 124, 134, 0.14) 50%,
+    rgba(148, 163, 184, 0.12) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-sweep 1.6s ease-in-out infinite;
+}
+
+/* Respect both OS reduced-motion preference and user "Calm UI" toggle */
+@media (prefers-reduced-motion: reduce) {
+  .ecg-animate,
+  .emergency-beacon,
+  .live-dot-pulse,
+  .animate-fade-up,
+  .skeleton-shimmer {
+    animation: none !important;
+    stroke-dasharray: none !important;
+  }
+  .card-elevated,
+  .btn-touch {
+    transition: none !important;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+.reduce-motion .ecg-animate,
+.reduce-motion .emergency-beacon,
+.reduce-motion .live-dot-pulse,
+.reduce-motion .animate-fade-up,
+.reduce-motion .skeleton-shimmer {
+  animation: none !important;
+  stroke-dasharray: none !important;
+}
+
+.reduce-motion .card-elevated,
+.reduce-motion .btn-touch {
+  transition: none !important;
+}

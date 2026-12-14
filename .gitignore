@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dev-dist/
+.env
+backend/.env
+frontend/.env
+.pgdata/
+.pg-data/
+backend/.pgdata/
+backend/.pg-data/
+*.log
+*.tsbuildinfo
+.DS_Store
+coverage/
