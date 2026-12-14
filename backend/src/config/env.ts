@@ -16,7 +16,7 @@ const envSchema = z.object({
   COOKIE_SECRET: z.string().min(16, 'COOKIE_SECRET must be at least 16 characters'),
   JWT_EXPIRES_IN: z.string().default('12h'),
   GEMINI_API_KEY: z.string().optional().default(''),
-  GEMINI_MODEL: z.string().default('gemini-3.8-flash'),
+  GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
   GEMINI_TIMEOUT_MS: z.coerce.number().int().positive().default(5000),
   STALE_AMBULANCE_MINUTES: z.coerce.number().int().positive().default(120),
   VERIFICATION_STALE_DAYS: z.coerce.number().int().positive().default(90),

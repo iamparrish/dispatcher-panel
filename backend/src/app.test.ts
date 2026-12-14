@@ -129,7 +129,7 @@ describe('Stage 1 Foundation API integration (live PostgreSQL)', () => {
     expect(res.body.parsedIntent.city).toBe('Bhilai');
     expect(res.body.hospitals.length).toBeGreaterThan(0);
     expect(res.body.summary).not.toContain('9988776655');
-  });
+  }, 15_000);
 
   it('POST /api/search brings up 112 and bleeding first-aid for urgent words', async () => {
     const res = await request(app).post('/api/search').send({
@@ -139,7 +139,7 @@ describe('Stage 1 Foundation API integration (live PostgreSQL)', () => {
     expect(res.body.urgent112Banner).toBe(true);
     expect(res.body.urgentFirstAidGuides.length).toBeGreaterThan(0);
     expect(res.body.urgentFirstAidGuides[0].id).toBe('bleeding');
-  });
+  }, 15_000);
 
   it('POST /api/medicines/ask answers strictly from entry and refuses dosing questions', async () => {
     const medsRes = await request(app).get('/api/medicines?query=Ibuprofen');
@@ -162,7 +162,7 @@ describe('Stage 1 Foundation API integration (live PostgreSQL)', () => {
     expect(doseAsk.status).toBe(200);
     expect(doseAsk.body.refusedDosing).toBe(true);
     expect(doseAsk.body.answer).toContain('112');
-  });
+  }, 15_000);
 
   it('Audits all non-sample hospitals and national helplines for trusted & authorised sources', async () => {
     const hosRes = await request(app).get('/api/hospitals?includeSample=false');
