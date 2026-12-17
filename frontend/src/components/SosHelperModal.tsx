@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { MessageSquare, Share2, Copy, MapPin, X, CheckCircle2, AlertTriangle } from 'lucide-react';
 
 export function SosHelperModal({
@@ -81,14 +82,15 @@ export function SosHelperModal({
         <span>SOS Message (WhatsApp / SMS)</span>
       </button>
 
-      {open && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="sos-dialog-title"
-          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
-        >
-          <div className="w-full max-w-lg rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      {open &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sos-dialog-title"
+            className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4"
+          >
+            <div className="w-full max-w-lg rounded-2xl bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 id="sos-dialog-title" className="text-xl font-extrabold">
@@ -190,7 +192,8 @@ export function SosHelperModal({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
