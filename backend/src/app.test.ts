@@ -167,7 +167,7 @@ describe('Stage 1 Foundation API integration (live PostgreSQL)', () => {
   it('Audits all non-sample hospitals and national helplines for trusted & authorised sources', async () => {
     const hosRes = await request(app).get('/api/hospitals?includeSample=false');
     expect(hosRes.status).toBe(200);
-    expect(hosRes.body.items.length).toBeGreaterThanOrEqual(100);
+    expect(hosRes.body.items.length).toBeGreaterThanOrEqual(120);
     for (const h of hosRes.body.items) {
       expect(h.sourceTrust.isAuthorised).toBe(true);
       expect(['GOV_STATUTORY', 'OFFICIAL_INSTITUTION']).toContain(h.sourceTrust.tier);

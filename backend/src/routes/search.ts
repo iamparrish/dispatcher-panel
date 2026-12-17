@@ -68,15 +68,14 @@ searchRouter.post('/', aiEndpointLimiter, async (req, res, next) => {
         centerLat = resolvedLocation.lat;
         centerLng = resolvedLocation.lng;
       }
-    } else if (centerLat === undefined || centerLng === undefined) {
-      // Check if full query looks like an Indian area name
-      if (parsed.intent === 'hospital' || parsed.intent === 'ambulance') {
-        const candidateLoc = await resolveIndianLocation(body.query);
-        if (candidateLoc) {
-          resolvedLocation = candidateLoc;
-          centerLat = candidateLoc.lat;
-          centerLng = candidateLoc.lng;
-        }
+    } else if (parsed.intent === 'hospital' || parsed.intent === 'ambulance') {
+      // Even if client passed default previous GPS coords, resolve the newly searched Indian city/area first
+      const candidateLoc = await resolveIndianLocation(body.query);
+      if (candidateLoc) {
+        resolvedLocation = candidateLoc;
+        centerLat = candidateLoc.lat;
+        centerLng = candidateLoc.lng;
+        parsed.city = candidateLoc.city;
       }
     }
 

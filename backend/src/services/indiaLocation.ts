@@ -135,6 +135,13 @@ const KNOWN_INDIAN_PLACES: Array<{
   { keys: ['dehradun'], displayName: 'Dehradun, Uttarakhand', city: 'Dehradun', state: 'Uttarakhand', lat: 30.3165, lng: 78.0322 },
   { keys: ['agartala'], displayName: 'Agartala, Tripura', city: 'Agartala', state: 'Tripura', lat: 23.8315, lng: 91.2868 },
   { keys: ['gangtok'], displayName: 'Gangtok, Sikkim', city: 'Gangtok', state: 'Sikkim', lat: 27.3314, lng: 88.6138 },
+  { keys: ['rohtak'], displayName: 'Rohtak, Haryana', city: 'Rohtak', state: 'Haryana', lat: 28.8955, lng: 76.6066 },
+  { keys: ['raebareli', 'rae bareli'], displayName: 'Raebareli, Uttar Pradesh', city: 'Raebareli', state: 'Uttar Pradesh', lat: 26.2144, lng: 81.2528 },
+  { keys: ['srinagar', 'soura'], displayName: 'Srinagar, Jammu & Kashmir', city: 'Srinagar', state: 'Jammu & Kashmir', lat: 34.0837, lng: 74.7973 },
+  { keys: ['tirupati'], displayName: 'Tirupati, Andhra Pradesh', city: 'Tirupati', state: 'Andhra Pradesh', lat: 13.6288, lng: 79.4192 },
+  { keys: ['faridabad'], displayName: 'Faridabad, Haryana', city: 'Faridabad', state: 'Haryana', lat: 28.4089, lng: 77.3178 },
+  { keys: ['mangaluru', 'mangalore'], displayName: 'Mangaluru (Mangalore), Karnataka', city: 'Mangaluru', state: 'Karnataka', lat: 12.9141, lng: 74.856 },
+  { keys: ['bikaner'], displayName: 'Bikaner, Rajasthan', city: 'Bikaner', state: 'Rajasthan', lat: 28.0229, lng: 73.3119 },
 ];
 
 const geocodeCache = new Map<string, { value: ResolvedLocation | null; expiresAt: number }>();
@@ -145,6 +152,28 @@ const NOMINATIM_HEADERS = {
   'User-Agent': 'DispatcherPanelEmergencyProject/1.0 (college-major-project)',
   Accept: 'application/json',
 };
+
+export function matchLocalIndianPlace(query: string): ResolvedLocation | null {
+  const clean = query.trim();
+  if (!clean) return null;
+  const lower = clean.toLowerCase();
+  const exact = KNOWN_INDIAN_PLACES.find((p) => p.keys.some((k) => lower === k));
+  const matched =
+    exact ||
+    KNOWN_INDIAN_PLACES.find((p) =>
+      p.keys.some((k) => k.length >= 3 && new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(lower))
+    );
+  if (!matched) return null;
+  return {
+    query: clean,
+    displayName: matched.displayName,
+    city: matched.city,
+    state: matched.state,
+    lat: matched.lat,
+    lng: matched.lng,
+    source: 'local-directory',
+  };
+}
 
 export async function resolveIndianLocation(query: string): Promise<ResolvedLocation | null> {
   const clean = query.trim();

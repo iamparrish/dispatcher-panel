@@ -1,6 +1,6 @@
 # Dispatcher Panel
 
-A mobile-first, bilingual (English / Hindi) emergency response web platform for road crash victims across **India** (initially seeded in detail for **Raipur, Bhilai, Durg**, and highways **NH-53 / NH-30**, plus **106 verified official Indian AIIMS, Government & major private/trust hospitals**, **10 ambulances**, **36 emergency contacts**, and **30 medicines/first-aid supplies**).
+A mobile-first, bilingual (English / Hindi) emergency response web platform for road crash victims across **India** (initially seeded in detail for **Raipur, Bhilai, Durg**, and highways **NH-53 / NH-30**, plus **126 verified official Indian AIIMS, Government & major private/trust hospitals** alongside **20 prototype `SAMPLE` hospitals**, **10 ambulances**, **36 emergency contacts**, and **30 medicines/first-aid supplies**).
 
 > **Important Prototype Notice:** This is a college major project prototype. Prototype `SAMPLE` records use non-dialable placeholder numbers and are hidden from public search by default. In any real emergency in India, call **112** immediately.
 

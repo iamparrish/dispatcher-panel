@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { env } from '../config/env.js';
 import { FIRST_AID_GUIDES, FirstAidGuide } from './firstAidData.js';
 import { logger } from '../lib/logger.js';
+import { matchLocalIndianPlace } from './indiaLocation.js';
 
 export const searchIntentSchema = z.object({
   intent: z.enum(['hospital', 'ambulance', 'contact', 'medicine', 'first_aid']),
@@ -52,35 +53,6 @@ const URGENT_KEYWORDS = [
 const DOSING_OR_DIAGNOSIS_PATTERNS = [
   /\b(dose|dosage|how many mg|how much mg|how many tablets|kitni goli|kitna mg|prescribe|diagnos|what disease|which tablet should i give|give medicine)\b/i,
   /(खुराक|कितनी गोली|कितना एमजी|निदान|कौन सी दवा दूं)/,
-];
-
-const KNOWN_CITIES: Array<{ name: string; lat: number; lng: number }> = [
-  { name: 'Raipur', lat: 21.2514, lng: 81.6296 },
-  { name: 'Bhilai', lat: 21.1938, lng: 81.3509 },
-  { name: 'Durg', lat: 21.1904, lng: 81.2849 },
-  { name: 'Kumhari', lat: 21.2584, lng: 81.5142 },
-  { name: 'Nava Raipur', lat: 21.1631, lng: 81.7715 },
-  { name: 'Naya Raipur', lat: 21.1631, lng: 81.7715 },
-  { name: 'Mandir Hasaud', lat: 21.2392, lng: 81.8024 },
-  { name: 'Siltara', lat: 21.3512, lng: 81.6538 },
-  { name: 'Abhanpur', lat: 21.0598, lng: 81.7445 },
-  { name: 'Bilaspur', lat: 22.0797, lng: 82.1409 },
-  { name: 'New Delhi', lat: 28.6139, lng: 77.209 },
-  { name: 'Delhi', lat: 28.6139, lng: 77.209 },
-  { name: 'Mumbai', lat: 19.076, lng: 72.8777 },
-  { name: 'Bengaluru', lat: 12.9716, lng: 77.5946 },
-  { name: 'Bangalore', lat: 12.9716, lng: 77.5946 },
-  { name: 'Hyderabad', lat: 17.385, lng: 78.4867 },
-  { name: 'Chennai', lat: 13.0827, lng: 80.2707 },
-  { name: 'Kolkata', lat: 22.5726, lng: 88.3639 },
-  { name: 'Pune', lat: 18.5204, lng: 73.8567 },
-  { name: 'Nagpur', lat: 21.1458, lng: 79.0882 },
-  { name: 'Indore', lat: 22.7196, lng: 75.8577 },
-  { name: 'Bhopal', lat: 23.2599, lng: 77.4126 },
-  { name: 'Lucknow', lat: 26.8467, lng: 80.9462 },
-  { name: 'Jaipur', lat: 26.9124, lng: 75.7873 },
-  { name: 'Patna', lat: 25.5941, lng: 85.1376 },
-  { name: 'Ahmedabad', lat: 23.0225, lng: 72.5714 },
 ];
 
 const intentCache = new Map<string, { value: ParsedSearchIntent; expiresAt: number }>();
@@ -253,13 +225,11 @@ export function deterministicMultilingualParser(
   let approxLat: number | null = null;
   let approxLng: number | null = null;
 
-  for (const c of KNOWN_CITIES) {
-    if (lower.includes(c.name.toLowerCase())) {
-      city = c.name === 'Bangalore' ? 'Bengaluru' : c.name === 'Naya Raipur' ? 'Nava Raipur' : c.name;
-      approxLat = c.lat;
-      approxLng = c.lng;
-      break;
-    }
+  const localPlace = matchLocalIndianPlace(query);
+  if (localPlace) {
+    city = localPlace.city;
+    approxLat = localPlace.lat;
+    approxLng = localPlace.lng;
   }
 
   if (!city) {

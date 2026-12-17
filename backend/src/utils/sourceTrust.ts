@@ -107,6 +107,17 @@ const GOV_STATUTORY_DOMAINS = [
   'sikkimhealth.gov.in',
   'patnamedicalcollege.edu.in',
   'igims.org',
+  'rmlh.nic.in',
+  'lnjp.delhi.gov.in',
+  'gmcjjh.edu.in',
+  'uhsr.ac.in',
+  'aiimsrbl.edu.in',
+  'maduraimedicalcollege.ac.in',
+  'gmch.gov.in',
+  'stanleymedicalcollege.in',
+  'stanleymedicalcollege.ac.in',
+  'skims.ac.in',
+  'svimstpt.ap.nic.in',
 ];
 
 const OFFICIAL_INSTITUTION_DOMAINS = [
@@ -136,6 +147,10 @@ const OFFICIAL_INSTITUTION_DOMAINS = [
   'dmhospital.org',
   'khmanipal.com',
   'dmch.edu',
+  'psghospitals.com',
+  'tatamainhospital.com',
+  'cmcludhiana.in',
+  'kims.kiit.ac.in',
 ];
 
 export function extractHostname(rawUrl: string | null | undefined): string | null {

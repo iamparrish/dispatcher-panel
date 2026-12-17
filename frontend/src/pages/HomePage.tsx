@@ -220,8 +220,10 @@ export function HomePage() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = areaInput.trim();
-    if (!cleaned) return;
+    const cleaned = areaInput.trim() || resolvedLoc?.city || activeSearchQuery || 'Raipur';
+    if (!areaInput.trim()) {
+      setAreaInput(cleaned);
+    }
     setGeoMessage(null);
     smartSearchMutation.mutate(cleaned);
   };
@@ -295,8 +297,8 @@ export function HomePage() {
 
   const activeData = smartResult ?? locationQuery.data;
   const resolvedLoc = activeData?.resolvedLocation ?? null;
-  const dbHospitals = activeData?.hospitals.slice(0, 9) ?? [];
-  const osmHospitals = activeData?.osmHospitals.slice(0, 6) ?? [];
+  const dbHospitals = activeData?.hospitals?.slice(0, 9) ?? [];
+  const osmHospitals = activeData?.osmHospitals?.slice(0, 6) ?? [];
 
   return (
     <div className="space-y-8">
@@ -501,7 +503,7 @@ export function HomePage() {
                 >
                   <div className="font-extrabold">{lang === 'hi' ? g.titleHi : g.title}</div>
                   <ol className="list-decimal pl-5 space-y-0.5">
-                    {g.steps.slice(0, 3).map((s, idx) => (
+                    {(g.steps ?? []).slice(0, 3).map((s, idx) => (
                       <li key={idx}>{s}</li>
                     ))}
                   </ol>
@@ -524,16 +526,16 @@ export function HomePage() {
               <span>{smartResult.usedGemini ? 'Gemini AI Summary' : 'Search Summary'}</span>
             </div>
             <div className="flex flex-wrap gap-1.5 text-xs">
-              <StatusBadge tone="info" label={`Intent: ${smartResult.parsedIntent.intent}`} icon="activity" />
-              {smartResult.parsedIntent.city && (
+              <StatusBadge tone="info" label={`Intent: ${smartResult.parsedIntent?.intent ?? 'hospital'}`} icon="activity" />
+              {smartResult.parsedIntent?.city && (
                 <StatusBadge tone="verified" label={smartResult.parsedIntent.city} />
               )}
             </div>
           </div>
           <p className="text-base leading-relaxed">{smartResult.summary}</p>
-          {smartResult.medicines.length > 0 && (
+          {(smartResult.medicines ?? []).length > 0 && (
             <div className="grid sm:grid-cols-2 gap-3 pt-2">
-              {smartResult.medicines.map((m) => (
+              {(smartResult.medicines ?? []).map((m) => (
                 <div
                   key={m.id}
                   className="p-3.5 rounded-xl bg-[var(--bg-page)] border border-[var(--border-subtle)] space-y-1"
@@ -686,7 +688,7 @@ export function HomePage() {
                                 ? h.sourceTrust.tier === 'GOV_STATUTORY'
                                   ? 'Authorised Govt / AIIMS'
                                   : 'Official Hospital Portal'
-                                : h.verificationStatus.replace('_', ' ')
+                                : (h.verificationStatus || 'VERIFIED').replace('_', ' ')
                             }
                           />
                         </div>
@@ -701,10 +703,10 @@ export function HomePage() {
 
                         <div className="flex flex-wrap gap-1.5 text-xs">
                           <span className="px-2 py-0.5 rounded bg-[#13253F] text-white font-bold">
-                            {h.traumaLevel.replace('_', ' ')}
+                            {(h.traumaLevel || 'NONE').replace('_', ' ')}
                           </span>
                           <span className="px-2 py-0.5 rounded bg-[var(--bg-page)] border border-[var(--border-subtle)] font-semibold">
-                            {h.type.replace('_', ' ')}
+                            {(h.type || 'HOSPITAL').replace('_', ' ')}
                           </span>
                           {h.hasIcu && (
                             <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 font-bold">
